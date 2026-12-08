@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import { MotionConfig } from "framer-motion";
+
 
 const MotionContext = createContext({ paused: false, toggle: () => {} });
 export const useMotionPreference = () => useContext(MotionContext);
@@ -26,9 +26,9 @@ export default function MotionProvider({ children }) {
     <MotionContext.Provider
       value={{ paused, toggle: () => setOverride(!paused) }}
     >
-      <MotionConfig reducedMotion={paused ? "always" : "never"}>
-        {children}
-      </MotionConfig>
+
+      {children}
+
     </MotionContext.Provider>
   );
 }

@@ -1,58 +1,26 @@
-import { FiArrowUpRight, FiGithub, FiLinkedin } from "react-icons/fi";
+import { FiArrowUpRight } from "react-icons/fi";
 
 export default function Contact() {
   return (
-    <section
-      className="contact-section"
-      id="contact"
-      aria-labelledby="contact-title"
-    >
+    <section className="profile-contact" id="contact" aria-labelledby="contact-title">
       <div className="container">
-        <div className="contact-top">
-          <span className="eyebrow">04 / WHAT’S NEXT?</span>
-          <span className="availability">
-            <i className="status-dot" /> Open to opportunities
-          </span>
+        <div className="profile-contact-meta">
+          <span>Contact</span>
+          <span className="profile-availability">Open to opportunities</span>
         </div>
-        <div className="contact-main">
+        <h2 id="contact-title">Let’s talk<span>.</span></h2>
+        <div className="profile-contact-links">
+          <p>Have a role in mind or a problem worth building for? I’d love to hear what you’re working on.</p>
           <div>
-            <h2 id="contact-title">
-              Good work starts
-              <br /> with a <span className="serif">conversation.</span>
-            </h2>
-            <p>
-              Have an interesting problem, a role in mind, or an idea?
-              <br /> I’d love to hear what you’re working on.
-            </p>
+            <a className="profile-contact-cta" href="https://www.linkedin.com/in/abhishek-shelke-it/"
+               target="_blank" rel="noopener noreferrer">
+              Connect on LinkedIn <FiArrowUpRight aria-hidden="true" />
+            </a>
+            <a className="profile-inline-link" href="https://github.com/abhishelke1"
+               target="_blank" rel="noopener noreferrer">
+              GitHub <FiArrowUpRight aria-hidden="true" />
+            </a>
           </div>
-          <a
-            className="contact-arrow"
-            href="https://www.linkedin.com/in/abhishek-shelke-it/"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Connect with Abhishek on LinkedIn"
-          >
-            <FiArrowUpRight />
-          </a>
-        </div>
-        <div className="contact-bottom">
-          <a
-            className="text-link"
-            href="https://www.linkedin.com/in/abhishek-shelke-it/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <FiLinkedin /> Let’s connect on LinkedIn <FiArrowUpRight />
-          </a>
-          <a
-            className="text-link"
-            href="https://github.com/abhishelke1"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <FiGithub /> Find me on GitHub <FiArrowUpRight />
-          </a>
-          <span>BASED IN INDIA. OPEN TO WHAT’S NEXT.</span>
         </div>
       </div>
     </section>

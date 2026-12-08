@@ -1,0 +1,247 @@
+.work-index {
+  --work-ink: #f1ede5;
+  --work-secondary: #b9b6af;
+  --work-line: #393835;
+  --work-red: #ff503d;
+  padding-block: clamp(72px, 8vw, 128px);
+  color: var(--work-ink);
+}
+
+.work-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+
+.work-heading h2,
+.work-entry h3 {
+  font-family: "Barlow Condensed", "Arial Narrow", Impact, sans-serif;
+  font-weight: 650;
+  text-transform: uppercase;
+}
+
+.work-heading h2 {
+  font-size: clamp(58px, 7.7vw, 108px);
+  letter-spacing: -0.038em;
+  line-height: .95;
+}
+
+.work-heading h2 span {
+  color: var(--work-red);
+}
+
+.work-repos,
+.work-entry-actions > a,
+.work-entry summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font: 500 .875rem/1.4 "DM Sans", sans-serif;
+}
+
+.work-repos svg,
+.work-entry-actions svg {
+  color: var(--work-red);
+  width: 17px;
+  height: 17px;
+}
+
+.work-index :is(button, a, summary):focus-visible {
+  outline: 2px solid var(--work-red);
+  outline-offset: 3px;
+}
+
+.work-index :is(.work-repos, .work-entry-actions a, summary):hover {
+  color: var(--work-red);
+}
+
+.work-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  border-bottom: 1px solid var(--work-line);
+  margin: 25px 0 28px;
+}
+
+.work-toolbar button {
+  position: relative;
+  padding: 11px 0 14px;
+  background: transparent;
+  border: 0;
+  color: var(--work-secondary);
+  font: 500 .8125rem/1.35 "IBM Plex Mono", monospace;
+}
+
+.work-toolbar button[aria-pressed="true"] {
+  color: var(--work-ink);
+}
+
+.work-toolbar button[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  height: 3px;
+  inset: auto 0 -1px;
+  background: var(--work-red);
+}
+
+.work-toolbar button:hover {
+  color: var(--work-red);
+}
+
+.work-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(40px, 5vw, 80px) clamp(22px, 3vw, 48px);
+  align-items: start;
+}
+
+.work-entry {
+  min-width: 0;
+}
+
+.work-preview {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--work-line);
+}
+
+.work-preview-arrow {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 32px;
+  height: 32px;
+  color: var(--work-ink);
+  background: #191918;
+  border: 1px solid #79766b;
+}
+
+.work-preview:is(:hover, :focus-visible) .work-preview-arrow {
+  background: var(--work-red);
+  border-color: var(--work-red);
+  color: #161514;
+}
+
+.work-diagram {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.work-diagram-type {
+  font: 500 12px "IBM Plex Mono", monospace;
+  letter-spacing: 1px;
+}
+
+.work-classification {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin: 20px 0 8px;
+  font: 500 .75rem/1.4 "IBM Plex Mono", monospace;
+  letter-spacing: .06em;
+  color: var(--work-secondary);
+}
+
+.work-classification span:last-child {
+  color: var(--work-red);
+}
+
+.work-entry h3 {
+  font-size: clamp(34px, 3.45vw, 55px);
+  letter-spacing: -.025em;
+  line-height: 1;
+}
+
+.work-description,
+.work-detail p {
+  margin: 12px 0;
+  color: var(--work-secondary);
+  font: 400 1rem/1.6 "DM Sans", sans-serif;
+}
+
+.work-stack {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 16px 0 18px;
+  padding: 0;
+  color: #d1c9bd;
+  font: 400 .75rem/1.5 "IBM Plex Mono", monospace;
+}
+
+.work-stack li:not(:first-child)::before {
+  content: "/";
+  margin-right: 12px;
+  color: #817971;
+}
+
+.work-entry-actions {
+  position: relative;
+  border-top: 1px solid var(--work-line);
+}
+
+.work-entry-actions > a {
+  position: absolute;
+  right: 0;
+  top: 0;
+}
+
+.work-entry summary {
+  list-style: none;
+  width: fit-content;
+  cursor: pointer;
+}
+
+.work-entry summary::-webkit-details-marker {
+  display: none;
+}
+
+.work-entry details[open] summary svg {
+  transform: rotate(45deg);
+}
+
+.work-detail {
+  border-left: 2px solid var(--work-red);
+  padding: 0 0 0 15px;
+  margin: 2px 0 8px;
+}
+
+.work-detail p {
+  margin: 0 0 8px;
+}
+
+.work-detail > span {
+  font: 400 .75rem/1.5 "IBM Plex Mono", monospace;
+  color: var(--work-secondary);
+}
+
+@media (max-width: 740px) {
+  .work-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .work-heading h2 {
+    font-size: clamp(50px, 10.5vw, 76px);
+  }
+
+  .work-toolbar {
+    gap: 0 17px;
+    margin: 16px 0 20px;
+  }
+}
+
+@media (max-width: 380px) {
+  .work-entry-actions > a,
+  .work-entry summary {
+    font-size: 13px;
+  }
+}

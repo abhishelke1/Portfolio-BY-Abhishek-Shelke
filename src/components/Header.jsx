@@ -1,94 +1,86 @@
 import { useEffect, useRef, useState } from "react";
-import { FiArrowUpRight, FiMenu, FiX, FiPause, FiPlay } from "react-icons/fi";
-
+import { FiMenu, FiX, FiPause, FiPlay } from "react-icons/fi";
 import { useMotionPreference } from "./MotionProvider";
-const links = [
-  ["#projects", "Work"],
-  ["#about", "About"],
-  ["#skills", "Toolkit"],
+
+const sections = [
+  ["projects", "Work"],
+  ["about", "About"],
+  ["skills", "Toolkit"],
+  ["contact", "Contact"],
 ];
 
+export function Wordmark({ onClick }) {
+  return (
+    <a className="site-brand" href="#home" aria-label="Abhishek Shelke, home" onClick={onClick}>
+      <span className="site-mark" aria-hidden="true">AS</span>
+      <span>Abhishek Shelke</span>
+    </a>
+  );
+}
+
 export default function Header() {
-  const { paused, toggle: toggleMotion } = useMotionPreference();
+  const { paused, toggle } = useMotionPreference();
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("");
-  const toggle = useRef(null);
+  const opener = useRef(null);
+  const header = useRef(null);
+
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) setActive(`#${entry.target.id}`);
-        });
-      },
-      { rootMargin: "-15% 0px -55% 0px" },
-    );
-    document
-      .querySelectorAll("main section[id]")
-      .forEach((section) => observer.observe(section));
+    const visibleSections = Array.from(document.querySelectorAll("main section[id]"));
+    const updateSection = () => {
+      const marker = window.innerHeight * 0.32;
+      const current = visibleSections.findLast(section => section.getBoundingClientRect().top <= marker);
+      setActive(current?.id || "");
+    };
+    const observer = new IntersectionObserver(updateSection, { rootMargin: "-31% 0px -67% 0px" });
+    visibleSections.forEach(section => observer.observe(section));
+    updateSection();
     return () => observer.disconnect();
   }, []);
+
   useEffect(() => {
-    const close = (event) => {
-      if (event.key === "Escape" && open) {
+    if (!open) return;
+    const closeOnEscape = event => {
+      if (event.key === "Escape") {
         setOpen(false);
-        toggle.current?.focus();
+        opener.current?.focus();
       }
     };
-    window.addEventListener("keydown", close);
-    return () => window.removeEventListener("keydown", close);
+    const closeOnOutsidePress = event => {
+      if (!header.current?.contains(event.target)) setOpen(false);
+    };
+    const wide = window.matchMedia("(min-width: 741px)");
+    const closeOnResize = () => { if (wide.matches) setOpen(false); };
+    document.addEventListener("keydown", closeOnEscape);
+    document.addEventListener("pointerdown", closeOnOutsidePress);
+    wide.addEventListener("change", closeOnResize);
+    return () => {
+      document.removeEventListener("keydown", closeOnEscape);
+      document.removeEventListener("pointerdown", closeOnOutsidePress);
+      wide.removeEventListener("change", closeOnResize);
+    };
   }, [open]);
+
   return (
-    <header className="header">
-      <div className="container header-inner">
-        <a
-          className="wordmark"
-          href="#home"
-          aria-label="Abhishek Shelke, home"
-          onClick={() => setOpen(false)}
-        >
-          abhishek<span>®</span>
-        </a>
-        <button
-          className="motion-toggle"
-          onClick={toggleMotion}
-          aria-label={paused ? "Resume animations" : "Pause animations"}
-          title={paused ? "Resume animations" : "Pause animations"}
-        >
-          {paused ? <FiPlay /> : <FiPause />}
-          <span>{paused ? "Play motion" : "Pause motion"}</span>
-        </button>
-        <button
-          ref={toggle}
-          className="menu-toggle"
-          aria-label={open ? "Close navigation" : "Open navigation"}
-          aria-expanded={open}
-          aria-controls="main-nav"
-          onClick={() => setOpen(!open)}
-        >
-          {open ? <FiX /> : <FiMenu />}
-        </button>
-        <nav
-          id="main-nav"
-          aria-label="Main navigation"
-          className={`nav ${open ? "is-open" : ""}`}
-        >
-          {links.map(([href, label]) => (
-            <a
-              key={href}
-              href={href}
-              aria-current={active === href ? "location" : undefined}
-              onClick={() => setOpen(false)}
-            >
-              {label}
-            </a>
+    <header className="site-header" ref={header}>
+      <div className="container site-masthead">
+        <Wordmark onClick={() => setOpen(false)} />
+        <div className="masthead-controls">
+          <button className="motion-control" onClick={toggle}
+                  aria-label={paused ? "Resume animations" : "Pause animations"}
+                  title={paused ? "Resume animations" : "Pause animations"}>
+            {paused ? <FiPlay /> : <FiPause />}<span>Motion {paused ? "off" : "on"}</span>
+          </button>
+          <button className="menu-control" ref={opener} aria-label={open ? "Close navigation" : "Open navigation"}
+                  aria-expanded={open} aria-controls="main-nav" onClick={() => setOpen(!open)}>
+            {open ? <FiX /> : <FiMenu />}
+          </button>
+        </div>
+        <nav id="main-nav" className={open ? "masthead-links is-open" : "masthead-links"} aria-label="Main navigation">
+          {sections.map(([id, label]) => (
+            <a key={id} href={`#${id}`} aria-current={active === id ? "location" : undefined}
+               onClick={() => setOpen(false)}>{label}</a>
           ))}
-          <a
-            className="nav-contact"
-            href="#contact"
-            onClick={() => setOpen(false)}
-          >
-            Let’s talk <FiArrowUpRight />
-          </a>
         </nav>
       </div>
     </header>

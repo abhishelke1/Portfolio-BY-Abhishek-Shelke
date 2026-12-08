@@ -1,137 +1,78 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
-import { useMotionPreference } from "./MotionProvider";
 import { FiArrowUpRight, FiPlus } from "react-icons/fi";
 import { projects } from "../data/projects";
 import ProjectVisual from "./ProjectVisual";
+import "./projects.css";
 
 const filters = ["All work", "Backend", "AI & Data", "Product"];
+const github = "https://github.com/abhishelke1";
+
+function WorkEntry({ project }) {
+  const repository = `${github}/${project.repository}`;
+  return (
+    <article className="work-entry">
+      <a
+        className="work-preview"
+        href={repository}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`Explore ${project.name} on GitHub`}
+      >
+        <ProjectVisual type={project.id} />
+        <span className="work-preview-arrow" aria-hidden="true"><FiArrowUpRight /></span>
+      </a>
+      <div className="work-classification">
+        <span>{project.kind}</span>
+        <span aria-label={`Project ${project.number}`}>/{project.number}</span>
+      </div>
+      <h3>{project.name}</h3>
+      <p className="work-description">{project.description}</p>
+      <ul className="work-stack" aria-label="Technologies and disciplines">
+        {project.stack.map((item) => <li key={item}>{item}</li>)}
+      </ul>
+      <div className="work-entry-actions">
+        <details>
+          <summary>Behind the build <FiPlus aria-hidden="true" /></summary>
+          <div className="work-detail">
+            <p>{project.detail}</p>
+            <span>{project.focus}</span>
+          </div>
+        </details>
+        <a href={repository} target="_blank" rel="noopener noreferrer">
+          {project.linkLabel || "View code"} <FiArrowUpRight aria-hidden="true" />
+        </a>
+      </div>
+    </article>
+  );
+}
 
 export default function Projects() {
-  const { paused } = useMotionPreference();
   const [filter, setFilter] = useState("All work");
   const visible = projects.filter(
     (project) => filter === "All work" || project.category === filter,
   );
+
   return (
-    <section
-      className="section container work-section"
-      id="projects"
-      aria-labelledby="work-title"
-    >
-      <div className="section-topline">
-        <span className="eyebrow">01 / SELECTED WORK</span>
-        <span className="small-note">A few problems worth solving.</span>
+    <section className="container work-index" id="projects" aria-labelledby="work-title">
+      <div className="work-heading">
+        <h2 id="work-title">Selected work<span aria-hidden="true">.</span></h2>
+        <a className="work-repos" href={`${github}?tab=repositories`} target="_blank" rel="noopener noreferrer">
+          All repositories <FiArrowUpRight aria-hidden="true" />
+        </a>
       </div>
-      <div className="section-heading">
-        <h2 id="work-title">
-          Built for a reason.
-          <br /> <span className="serif">Made to be used.</span>
-        </h2>
-        <p>
-          Different challenges. The same approach:
-          <br /> understand the problem, then build with care.
-        </p>
-      </div>
-      <div
-        className="project-filters"
-        role="group"
-        aria-label="Filter projects"
-      >
+      <div className="work-toolbar" role="group" aria-label="Filter projects">
         {filters.map((item) => (
-          <button
-            key={item}
-            aria-pressed={filter === item}
-            onClick={() => setFilter(item)}
-          >
+          <button type="button" key={item} aria-pressed={filter === item} onClick={() => setFilter(item)}>
             {item}
-            {item === "All work" && <span>04</span>}
           </button>
         ))}
       </div>
       <p className="sr-only" role="status">
-        Showing {visible.length} {filter === "All work" ? "" : filter} projects
+        Showing {visible.length} {filter === "All work" ? "" : filter} {visible.length === 1 ? "project" : "projects"}
       </p>
-      <div className="projects-grid">
-        {visible.map((project) => (
-          <motion.article
-            className="project"
-            key={project.id}
-            initial={paused ? false : { opacity: 0, y: 60 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.1 }}
-            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <a
-              className="project-image-link"
-              onPointerMove={(event) => {
-                if (paused || event.pointerType !== "mouse") return;
-                const r = event.currentTarget.getBoundingClientRect();
-                event.currentTarget.style.setProperty(
-                  "--tilt-x",
-                  `${-(event.clientY - r.top - r.height / 2) / 30}deg`,
-                );
-                event.currentTarget.style.setProperty(
-                  "--tilt-y",
-                  `${(event.clientX - r.left - r.width / 2) / 35}deg`,
-                );
-              }}
-              onPointerLeave={(event) => {
-                event.currentTarget.style.setProperty("--tilt-x", "0deg");
-                event.currentTarget.style.setProperty("--tilt-y", "0deg");
-              }}
-              href={`https://github.com/abhishelke1/${project.repository}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`Explore ${project.name} on GitHub`}
-            >
-              <ProjectVisual type={project.id} />
-              <span className="project-image-arrow">
-                <FiArrowUpRight />
-              </span>
-            </a>
-            <div className="project-meta">
-              <span>{project.kind}</span>
-              <span>/{project.number}</span>
-            </div>
-            <h3>{project.title}</h3>
-            <p className="project-description">{project.description}</p>
-            <div className="project-tags">
-              {project.stack.map((tech) => (
-                <span key={tech}>{tech}</span>
-              ))}
-            </div>
-            <div className="project-bottom">
-              <details>
-                <summary>
-                  Behind the build <FiPlus />
-                </summary>
-                <div className="project-detail">
-                  <strong>{project.name}</strong>
-                  <p>{project.detail}</p>
-                  <span>{project.focus}</span>
-                </div>
-              </details>
-              <a
-                className="text-link"
-                href={`https://github.com/abhishelke1/${project.repository}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {project.linkLabel || "View code"} <FiArrowUpRight />
-              </a>
-            </div>
-          </motion.article>
-        ))}
+      <div className="work-list">
+        {visible.map((project) => <WorkEntry key={project.id} project={project} />)}
       </div>
-      <a
-        className="all-repos text-link"
-        href="https://github.com/abhishelke1?tab=repositories"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        There’s more on GitHub <FiArrowUpRight />
-      </a>
     </section>
   );
 }

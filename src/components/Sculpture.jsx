@@ -37,7 +37,7 @@ export default function Sculpture({ mode, paused }) {
         element.appendChild(renderer.domElement);
         const scene = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
-        camera.position.set(0, 0.15, 9.8);
+        camera.position.set(0, 0.13, 7.25);
         const environment = new RoomEnvironment();
         const pmrem = new THREE.PMREMGenerator(renderer);
         const environmentTarget = pmrem.fromScene(environment, 0.04);
@@ -55,7 +55,7 @@ export default function Sculpture({ mode, paused }) {
         const sculpture = new THREE.Group();
         scene.add(sculpture);
         const metal = new THREE.MeshPhysicalMaterial({
-          color: 0xd6f59a,
+          color: 0x68686b,
           metalness: 0.93,
           roughness: 0.2,
           clearcoat: 1,
@@ -63,21 +63,21 @@ export default function Sculpture({ mode, paused }) {
           envMapIntensity: 1.7,
         });
         const darkMetal = new THREE.MeshPhysicalMaterial({
-          color: 0x51604b,
+          color: 0x242527,
           metalness: 0.95,
           roughness: 0.22,
           clearcoat: 1,
           envMapIntensity: 2,
         });
         const chrome = new THREE.MeshPhysicalMaterial({
-          color: 0xdfe4dc,
+          color: 0xd9d8d3,
           metalness: 1,
           roughness: 0.17,
           envMapIntensity: 1.6,
         });
         const knotGeometry = new THREE.TorusKnotGeometry(
-          1.18,
-          0.37,
+          1.2,
+          0.4,
           160,
           24,
           2,
@@ -126,10 +126,10 @@ export default function Sculpture({ mode, paused }) {
           satellites.add(ball);
         }
         scene.add(satellites);
-        const key = new THREE.DirectionalLight(0xf2ffe0, 4);
+        const key = new THREE.DirectionalLight(0xfff5ed, 4);
         key.position.set(3, 4, 5);
         scene.add(key);
-        const rim = new THREE.DirectionalLight(0xc2f766, 3);
+        const rim = new THREE.DirectionalLight(0xff8067, 3);
         rim.position.set(-4, 1, -2);
         scene.add(rim);
         scene.add(new THREE.AmbientLight(0xffffff, 0.35));
@@ -166,7 +166,7 @@ export default function Sculpture({ mode, paused }) {
           previous = now;
           const { mode: activeMode, paused: isPaused } = settings.current;
           controls.autoRotate = !isPaused;
-          controls.enabled = !isPaused;
+          controls.enableDamping = !isPaused;
           if (currentMode !== activeMode) {
             objects.forEach((object, i) => {
               object.visible = i === activeMode;
@@ -194,13 +194,29 @@ export default function Sculpture({ mode, paused }) {
           }
           controls.update(delta);
           renderer.render(scene, camera);
-          if (!isPaused) frame = requestAnimationFrame(render);
-          else previous = 0;
+          if (isPaused) previous = 0;
+          else if (!frame) frame = requestAnimationFrame(render);
         }
         const wake = () => {
           if (!document.hidden && visible && !frame)
             frame = requestAnimationFrame(render);
         };
+        function rotateWithKeys(event) {
+          const rotations = {
+            ArrowLeft: [0, -0.16],
+            ArrowRight: [0, 0.16],
+            ArrowUp: [-0.16, 0],
+            ArrowDown: [0.16, 0],
+          };
+          const rotation = rotations[event.key];
+          if (!rotation) return;
+          event.preventDefault();
+          sculpture.rotation.x += rotation[0];
+          sculpture.rotation.y += rotation[1];
+          wake();
+        }
+        element.addEventListener("keydown", rotateWithKeys);
+        controls.addEventListener("change", wake);
         wakeFrame.current = wake;
         const contextLost = (event) => {
           lost = true;
@@ -212,7 +228,6 @@ export default function Sculpture({ mode, paused }) {
         renderer.domElement.addEventListener("webglcontextlost", contextLost);
         document.addEventListener("visibilitychange", wake);
         resize();
-        frame = requestAnimationFrame(render);
         setState("ready");
         cleanup = () => {
           wakeFrame.current = () => {};
@@ -224,6 +239,8 @@ export default function Sculpture({ mode, paused }) {
             "webglcontextlost",
             contextLost,
           );
+          element.removeEventListener("keydown", rotateWithKeys);
+          controls.removeEventListener("change", wake);
           controls.dispose();
           [
             knotGeometry,
@@ -249,19 +266,20 @@ export default function Sculpture({ mode, paused }) {
       cleanup();
     };
   }, []);
+  const form = ["torus knot", "orbital rings", "modular cube"][mode];
   return (
     <div
-      className={"sculpture-canvas is-" + state}
+      className={"lab-object is-" + state}
       ref={host}
       role="img"
-      aria-label="Interactive metallic 3D sculpture. Select Create, Connect, or Build to change its form."
+      tabIndex={state === "ready" ? 0 : undefined}
+      aria-label={`Metallic ${form}.${state === "ready" ? " Drag or use the arrow keys to rotate." : ""}`}
     >
       {state !== "ready" && (
-        <div className="sculpture-fallback" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-          <span>✳</span>
+        <div className="lab-fallback" aria-hidden="true">
+          <div className={"lab-metal " + form.replace(" ", "-")}>
+            {mode === 2 ? Array.from({ length: 9 }, (_, i) => <b key={i} />) : <><i /><i /><i /></>}
+          </div>
         </div>
       )}
     </div>

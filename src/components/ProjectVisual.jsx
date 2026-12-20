@@ -146,6 +146,18 @@ export default function ProjectVisual({ id }) {
             alt=""
             loading="lazy"
           />
+          <div className="weld">
+            {Array.from({ length: 16 }, (_, i) => (
+              <i
+                key={i}
+                style={{
+                  "--angle": i * 137.5 + "deg",
+                  "--delay": -0.17 * i + "s",
+                  "--reach": 9 + (i % 5) * 3 + "cqw",
+                }}
+              />
+            ))}
+          </div>
           <div className="industrial">
             <svg width="44" viewBox="0 0 50 44">
               <path

@@ -138,3 +138,34 @@ footer a:last-child {
     grid-template-columns: 108px auto;
   }
 }
+.bio.in-view figure {
+  animation: print-photo 0.9s cubic-bezier(0.18, 0.8, 0.24, 1) backwards;
+}
+@keyframes print-photo {
+  from {
+    opacity: 0;
+    transform: translate(-16px, 35px) rotate(-12deg);
+  }
+}
+.mail a {
+  position: relative;
+  border: none;
+}
+.mail a:after {
+  position: absolute;
+  bottom: -3px;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: var(--orange);
+  content: "";
+  transform-origin: left;
+}
+.in-view .mail a:after {
+  animation: underline 0.8s 0.3s ease-out backwards;
+}
+@keyframes underline {
+  from {
+    transform: scaleX(0);
+  }
+}

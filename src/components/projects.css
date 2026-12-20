@@ -338,3 +338,92 @@ article p {
     display: none;
   }
 }
+.weld {
+  position: absolute;
+  left: 64%;
+  top: 81%;
+  z-index: 1;
+  pointer-events: none;
+}
+.weld i {
+  position: absolute;
+  background: #fff5bf;
+  box-shadow: 0 0 4px 1px #ff8f30;
+  width: 2.2cqw;
+  height: 1.2px;
+  border-radius: 50%;
+  opacity: 0;
+  animation: spark 1.35s var(--delay) ease-out infinite;
+}
+@keyframes spark {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--angle)) translateX(0) scaleX(0.15);
+  }
+  9% {
+    opacity: 0.97;
+  }
+  48%,
+  100% {
+    opacity: 0;
+    transform: translateY(4cqw) rotate(var(--angle)) translateX(var(--reach))
+      scaleX(0.45);
+  }
+}
+.metal img {
+  transform-origin: 64% 81%;
+}
+.app-title svg:last-child {
+  transform-origin: 50% 0;
+  animation: ring 5s ease-in-out infinite;
+}
+@keyframes ring {
+  0%,
+  20%,
+  100% {
+    transform: rotate(0);
+  }
+  4%,
+  12% {
+    transform: rotate(19deg);
+  }
+  8%,
+  16% {
+    transform: rotate(-18deg);
+  }
+}
+.phone {
+  animation: drift 6s ease-in-out infinite;
+}
+@keyframes drift {
+  50% {
+    translate: 0 1.6cqw;
+  }
+}
+.in-view article {
+  animation: deal 0.7s cubic-bezier(0.21, 0.8, 0.3, 1) backwards;
+}
+.in-view article:nth-child(2) {
+  animation-delay: 0.12s;
+}
+.in-view article:nth-child(3) {
+  animation-delay: 0.24s;
+}
+@keyframes deal {
+  from {
+    opacity: 0;
+    transform: perspective(900px) translateY(46px) rotateX(-12deg);
+  }
+}
+.row {
+  animation: appear 0.38s backwards;
+}
+.network line:nth-child(3n) {
+  animation: transfer 5s infinite linear;
+  stroke-dasharray: 5 4;
+}
+@keyframes transfer {
+  to {
+    stroke-dashoffset: -90;
+  }
+}

@@ -27,4 +27,4 @@ The default build uses root-relative assets for Netlify. For GitHub Pages, `npm 
 
 ## Interaction checks
 
-Try the menu, project filters, project and playground dialogs, keyboard controls, email and résumé on desktop and mobile. Motion follows the system preference until a visitor changes the play/pause setting. Three.js loads when the playground opens. A CSS rendering is available when WebGL is unavailable.
+Try the menu, project filters, project and playground dialogs, keyboard controls, email and résumé on desktop and mobile. Animations start on each visit. Use the header or playground play/pause control to toggle motion across the page. Three.js loads when the playground opens. A CSS rendering is available when WebGL is unavailable.

@@ -1,78 +1,183 @@
 import { useState } from "react";
-import { FiArrowUpRight, FiPlus } from "react-icons/fi";
-import { projects } from "../data/projects";
+import {
+  FiArrowUpRight,
+  FiList,
+  FiGrid,
+  FiGithub,
+  FiGlobe,
+} from "react-icons/fi";
+import { github, projects, email } from "../data/projects";
+import Dialog from "./Dialog";
 import ProjectVisual from "./ProjectVisual";
 import "./projects.css";
 
-const filters = ["All work", "Backend", "AI & Data", "Product"];
-const github = "https://github.com/abhishelke1";
-
-function WorkEntry({ project }) {
-  const repository = `${github}/${project.repository}`;
-  return (
-    <article className="work-entry">
-      <a
-        className="work-preview"
-        href={repository}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={`Explore ${project.name} on GitHub`}
-      >
-        <ProjectVisual type={project.id} />
-        <span className="work-preview-arrow" aria-hidden="true"><FiArrowUpRight /></span>
-      </a>
-      <div className="work-classification">
-        <span>{project.kind}</span>
-        <span aria-label={`Project ${project.number}`}>/{project.number}</span>
-      </div>
-      <h3>{project.name}</h3>
-      <p className="work-description">{project.description}</p>
-      <ul className="work-stack" aria-label="Technologies and disciplines">
-        {project.stack.map((item) => <li key={item}>{item}</li>)}
-      </ul>
-      <div className="work-entry-actions">
-        <details>
-          <summary>Behind the build <FiPlus aria-hidden="true" /></summary>
-          <div className="work-detail">
-            <p>{project.detail}</p>
-            <span>{project.focus}</span>
-          </div>
-        </details>
-        <a href={repository} target="_blank" rel="noopener noreferrer">
-          {project.linkLabel || "View code"} <FiArrowUpRight aria-hidden="true" />
+function ProjectLinks({ project }) {
+  if (!project.repository)
+    return (
+      <div className="links">
+        <a
+          className="pill"
+          href={
+            "mailto:" +
+            email +
+            "?subject=" +
+            encodeURIComponent("Question about " + project.name)
+          }
+        >
+          Ask about this project
         </a>
       </div>
-    </article>
+    );
+  return (
+    <div className="links">
+      {project.live && (
+        <a
+          className="pill"
+          href={project.live}
+          target="_blank"
+          rel="noreferrer"
+        >
+          <FiGlobe />
+          Visit site
+        </a>
+      )}
+      <a
+        className={project.live ? "resume" : "pill"}
+        href={github + "/" + project.repository}
+        target="_blank"
+        rel="noreferrer"
+      >
+        <FiGithub />
+        View code
+      </a>
+    </div>
   );
 }
 
-export default function Projects() {
-  const [filter, setFilter] = useState("All work");
-  const visible = projects.filter(
-    (project) => filter === "All work" || project.category === filter,
-  );
-
+function CaseStudy({ project, onClose }) {
   return (
-    <section className="container work-index" id="projects" aria-labelledby="work-title">
-      <div className="work-heading">
-        <h2 id="work-title">Selected work<span aria-hidden="true">.</span></h2>
-        <a className="work-repos" href={`${github}?tab=repositories`} target="_blank" rel="noopener noreferrer">
-          All repositories <FiArrowUpRight aria-hidden="true" />
-        </a>
-      </div>
-      <div className="work-toolbar" role="group" aria-label="Filter projects">
-        {filters.map((item) => (
-          <button type="button" key={item} aria-pressed={filter === item} onClick={() => setFilter(item)}>
-            {item}
-          </button>
+    <Dialog title={project.name} onClose={onClose}>
+      <div className="kind">{project.kind}</div>
+      <h2>{project.name}</h2>
+      <p>{project.description}</p>
+      <div className="tags">
+        {project.stack.map((item) => (
+          <span key={item}>{item}</span>
         ))}
       </div>
-      <p className="sr-only" role="status">
-        Showing {visible.length} {filter === "All work" ? "" : filter} {visible.length === 1 ? "project" : "projects"}
-      </p>
-      <div className="work-list">
-        {visible.map((project) => <WorkEntry key={project.id} project={project} />)}
+      <h3>What I built</h3>
+      <p>{project.detail}</p>
+      <p>{project.decision}</p>
+      <ProjectLinks project={project} />
+    </Dialog>
+  );
+}
+
+const categories = ["All", ...new Set(projects.map((p) => p.category))];
+export default function Projects() {
+  const [selected, select] = useState(null);
+  const [all, setAll] = useState(false);
+  const [filter, filterBy] = useState("All");
+  return (
+    <section
+      className="wrap work reveal"
+      id="projects"
+      aria-labelledby="work-title"
+    >
+      <div className="section-head">
+        <h2 id="work-title">
+          {all ? "All projects" : "Selected work"}
+          <span>.</span>
+        </h2>
+        <button
+          className="swap"
+          onClick={() => {
+            setAll(!all);
+            filterBy("All");
+          }}
+        >
+          {all ? (
+            <>
+              <FiGrid />
+              Selected work
+            </>
+          ) : (
+            <>
+              <FiList />
+              All projects ({projects.length})
+            </>
+          )}
+        </button>
       </div>
+      {all ? (
+        <div className="archive">
+          <div className="filters">
+            {categories.map((c) => (
+              <button
+                key={c}
+                aria-pressed={filter === c}
+                onClick={() => filterBy(c)}
+              >
+                {c}
+              </button>
+            ))}
+          </div>
+          {projects
+            .filter((p) => filter === "All" || p.category === filter)
+            .map((p) => (
+              <button
+                className="row"
+                key={p.id}
+                aria-haspopup="dialog"
+                onClick={() => select(p)}
+              >
+                <strong>{p.name}</strong>
+                <span>{p.kind}</span>
+                <small>{p.stack.slice(0, 3).join(" · ")}</small>
+                <FiArrowUpRight />
+              </button>
+            ))}
+        </div>
+      ) : (
+        <div className="grid">
+          {projects.slice(0, 3).map((p) => (
+            <article key={p.id}>
+              <button
+                className="project"
+                aria-label={"Read about " + p.name}
+                aria-haspopup="dialog"
+                onClick={() => select(p)}
+              >
+                <ProjectVisual id={p.id} />
+                <span className="project-name">
+                  {p.name}
+                  <FiArrowUpRight />
+                </span>
+              </button>
+              <p>{p.description}</p>
+              <div className="project-links">
+                {p.live && (
+                  <a href={p.live} target="_blank" rel="noreferrer">
+                    <FiGlobe />
+                    Live site
+                  </a>
+                )}
+                <a
+                  href={github + "/" + p.repository}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <FiGithub />
+                  GitHub
+                </a>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+      {selected && (
+        <CaseStudy project={selected} onClose={() => select(null)} />
+      )}
     </section>
   );
 }

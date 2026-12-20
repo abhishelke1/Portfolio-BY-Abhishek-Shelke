@@ -1,6 +1,6 @@
-# Abhishek Shelke — Portfolio
+# Abhishek Shelke | Portfolio
 
-A responsive React portfolio with an interactive Three.js centerpiece, a cursor animation that assembles three sculptural forms, and an illustrated project index.
+A responsive React and Vite portfolio with an illustrated desktop, a Three.js playground, three featured builds, and a filterable archive of 13 projects.
 
 ## Run locally
 
@@ -16,26 +16,15 @@ npm run build
 npm run preview
 ```
 
-The default build uses root-relative assets for Netlify and other root-domain hosts. `public/_redirects` preserves the existing Netlify fallback. `npm run deploy` builds with this repository's GitHub Pages base path before publishing `dist` to `gh-pages`.
+The default build uses root-relative assets for Netlify. For GitHub Pages, `npm run predeploy` builds with the repository base path. `npm run deploy` builds and publishes that version to the gh-pages branch.
 
-## Where to edit
+## Content
 
-- `src/data/projects.js`: project descriptions, categories, repository links, and technical details.
-- `src/components/Hero.jsx`: introduction and the three scene modes.
-- `src/components/Sculpture.jsx`: procedural WebGL geometry, lighting, interaction, and cleanup.
-- `src/components/About.jsx`, `Skills.jsx`, and `Contact.jsx`: profile, toolkit, and contact links.
-- `src/index.css`: shared layout, local fonts, header, and footer. Section styles sit alongside the components.
+- Update project entries, profile URLs and email in `src/data/projects.js`. The first three entries correspond to the previews in `src/components/ProjectVisual.jsx`. Each project can include a public repository name and live URL. Projects without a repository use an email contact link.
+- Replace `public/Abhishek-Shelke-Resume.pdf` to update both résumé links.
+- Edit `Hero.jsx`, `About.jsx`, `Skills.jsx` and `Contact.jsx` for the introduction, education and experience.
+- The Metal Experts preview uses the workshop photo from the project. The graph and duty roster are illustrative mockups.
 
-The project previews are original illustrations of the workflows. Descriptions were checked against the public project READMEs. AgroEasy is labeled in development because its public repository currently documents the product direction.
+## Interaction checks
 
-## Motion and accessibility
-
-- The Create, Connect, and Build buttons select three different 3D forms. Drag horizontally to rotate; vertical touch gestures can scroll the page.
-- Motion follows the device's reduced-motion setting by default. The header motion control lets visitors explicitly override that preference for the current visit.
-- Rendering pauses offscreen, in background tabs, and when animations are paused. Pixel ratio is capped at 1.5. Three.js loads separately from the page content.
-- A CSS sculpture remains available if WebGL cannot initialize or its context is lost.
-- Native project disclosures support the keyboard, filters announce their result count, and the mobile navigation closes with Escape.
-
-## Verification
-
-Build with `npm run build`. In the browser, check the three sculpture modes, Play/Pause, four project filters, native project disclosures, navigation anchors, mobile menu, and 320px / 390px / tablet / desktop layouts. Check reduced-motion behavior before enabling animations and confirm there are no runtime errors.
+Try the menu, project filters, project and playground dialogs, keyboard controls, email and résumé on desktop and mobile. Motion follows the system preference until a visitor changes the play/pause setting. Three.js loads when the playground opens. A CSS rendering is available when WebGL is unavailable.

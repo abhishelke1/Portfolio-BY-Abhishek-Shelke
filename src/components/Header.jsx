@@ -1,87 +1,115 @@
-import { useEffect, useRef, useState } from "react";
-import { FiMenu, FiX, FiPause, FiPlay } from "react-icons/fi";
+import { useEffect, useState, useRef } from "react";
+import { FiMenu, FiX, FiDownload, FiPause, FiPlay } from "react-icons/fi";
 import { useMotionPreference } from "./MotionProvider";
+import { resume } from "../data/projects";
 
-const sections = [
-  ["projects", "Work"],
-  ["about", "About"],
-  ["skills", "Toolkit"],
-  ["contact", "Contact"],
-];
-
-export function Wordmark({ onClick }) {
+export function Mark() {
   return (
-    <a className="site-brand" href="#home" aria-label="Abhishek Shelke, home" onClick={onClick}>
-      <span className="site-mark" aria-hidden="true">AS</span>
-      <span>Abhishek Shelke</span>
+    <a className="mark" href="#home" aria-label="Abhishek Shelke, home">
+      <svg width="58" height="38" viewBox="0 0 65 38" aria-hidden="true">
+        <path
+          fill="currentColor"
+          fillRule="evenodd"
+          d="M0 34 14 4H23L33 34H24L22 28H11L8 34ZM14 21H20L18 13Z"
+        />
+        <path
+          d="M50 12C47 5 33 6 33 13C33 20 49 16 49 25C49 32 36 34 31 27"
+          stroke="currentColor"
+          strokeWidth="7"
+          fill="none"
+        />
+        <circle cx="59" cy="30" r="4.1" fill="var(--orange)" />
+      </svg>
     </a>
   );
 }
-
 export default function Header() {
   const { paused, toggle } = useMotionPreference();
+  const motionLabel = paused ? "Play animations" : "Pause animations";
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState("");
-  const opener = useRef(null);
-  const header = useRef(null);
-
+  const [active, setActive] = useState("home");
+  const menu = useRef(null);
+  const nav = useRef(null);
   useEffect(() => {
-    const visibleSections = Array.from(document.querySelectorAll("main section[id]"));
-    const updateSection = () => {
-      const marker = window.innerHeight * 0.32;
-      const current = visibleSections.findLast(section => section.getBoundingClientRect().top <= marker);
-      setActive(current?.id || "");
-    };
-    const observer = new IntersectionObserver(updateSection, { rootMargin: "-31% 0px -67% 0px" });
-    visibleSections.forEach(section => observer.observe(section));
-    updateSection();
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (!open) return;
-    const closeOnEscape = event => {
-      if (event.key === "Escape") {
-        setOpen(false);
-        opener.current?.focus();
-      }
-    };
-    const closeOnOutsidePress = event => {
-      if (!header.current?.contains(event.target)) setOpen(false);
-    };
-    const wide = window.matchMedia("(min-width: 741px)");
-    const closeOnResize = () => { if (wide.matches) setOpen(false); };
-    document.addEventListener("keydown", closeOnEscape);
-    document.addEventListener("pointerdown", closeOnOutsidePress);
-    wide.addEventListener("change", closeOnResize);
-    return () => {
-      document.removeEventListener("keydown", closeOnEscape);
-      document.removeEventListener("pointerdown", closeOnOutsidePress);
-      wide.removeEventListener("change", closeOnResize);
-    };
+    if (open) nav.current.querySelector("a").focus();
   }, [open]);
-
+  useEffect(() => {
+    const update = () => {
+      const section = [...document.querySelectorAll("main > section")]
+        .filter((el) => el.getBoundingClientRect().top < innerHeight * 0.33)
+        .pop();
+      setActive(
+        innerHeight + scrollY >= document.documentElement.scrollHeight - 5
+          ? "contact"
+          : section?.id || "home",
+      );
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
   return (
-    <header className="site-header" ref={header}>
-      <div className="container site-masthead">
-        <Wordmark onClick={() => setOpen(false)} />
-        <div className="masthead-controls">
-          <button className="motion-control" onClick={toggle}
-                  aria-label={paused ? "Resume animations" : "Pause animations"}
-                  title={paused ? "Resume animations" : "Pause animations"}>
-            {paused ? <FiPlay /> : <FiPause />}<span>Motion {paused ? "off" : "on"}</span>
-          </button>
-          <button className="menu-control" ref={opener} aria-label={open ? "Close navigation" : "Open navigation"}
-                  aria-expanded={open} aria-controls="main-nav" onClick={() => setOpen(!open)}>
-            {open ? <FiX /> : <FiMenu />}
-          </button>
-        </div>
-        <nav id="main-nav" className={open ? "masthead-links is-open" : "masthead-links"} aria-label="Main navigation">
-          {sections.map(([id, label]) => (
-            <a key={id} href={`#${id}`} aria-current={active === id ? "location" : undefined}
-               onClick={() => setOpen(false)}>{label}</a>
-          ))}
+    <header
+      onKeyDown={(e) => {
+        if (e.key === "Escape") {
+          setOpen(false);
+          menu.current.focus();
+        }
+      }}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+      }}
+    >
+      <div
+        className="wrap top"
+        onClick={(e) => {
+          if (e.target.closest("a")) setOpen(false);
+        }}
+      >
+        <Mark />
+        <nav
+          ref={nav}
+          id="nav"
+          className={open ? "expanded" : ""}
+          aria-label="Main"
+        >
+          {["Home", "Work", "About", "Contact"].map((name, i) => {
+            const id = ["home", "projects", "about", "contact"][i];
+            return (
+              <a
+                key={id}
+                href={"#" + id}
+                aria-current={active === id ? "location" : undefined}
+              >
+                {name}
+              </a>
+            );
+          })}
         </nav>
+        <div className="tools">
+          <button
+            className="motion"
+            onClick={toggle}
+            aria-label={motionLabel}
+            title={motionLabel}
+          >
+            {paused ? <FiPlay /> : <FiPause />}
+          </button>
+          <a className="resume" href={resume} target="_blank" rel="noreferrer">
+            <FiDownload />
+            Résumé
+          </a>
+        </div>
+        <button
+          className="menu"
+          ref={menu}
+          aria-label={open ? "Close menu" : "Open menu"}
+          aria-expanded={open}
+          aria-controls="nav"
+          onClick={() => setOpen(!open)}
+        >
+          {open ? <FiX /> : <FiMenu />}
+        </button>
       </div>
     </header>
   );

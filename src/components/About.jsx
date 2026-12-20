@@ -1,30 +1,40 @@
-import { FiArrowUpRight } from "react-icons/fi";
+import { FiBox } from "react-icons/fi";
+import Skills from "./Skills";
 import "./profile.css";
 
-export default function About() {
+export default function About({ openLab }) {
   return (
-    <section className="profile-about" id="about" aria-labelledby="about-title">
-      <div className="container profile-spread">
-        <div>
-          <p className="profile-kicker">About me</p>
-          <h2 id="about-title" className="profile-headline">
-            Curious by nature.<br />Builder by choice<span>.</span>
-          </h2>
-        </div>
-        <div className="profile-bio">
-          <p className="profile-intro">
-            I’m Abhishek Shelke, an engineering student and developer based in India.
-            I like figuring out how things work and finding ways to make them work better.
-          </p>
-          <p>
-            My projects take me from backend systems to mobile experiences and applied AI.
-            I care about a clear interface, a reliable API, and code the next person can understand.
-          </p>
-          <a className="profile-inline-link" href="https://www.linkedin.com/in/abhishek-shelke-it/"
-             target="_blank" rel="noopener noreferrer">
-            More about me on LinkedIn <FiArrowUpRight aria-hidden="true" />
-          </a>
-        </div>
+    <section id="about" className="wrap bio reveal" aria-labelledby="bio-title">
+      <figure>
+        <img
+          width="400"
+          height="460"
+          loading="lazy"
+          src={import.meta.env.BASE_URL + "abhishek.webp"}
+          alt="Abhishek Shelke"
+        />
+        <figcaption>Abhishek Shelke</figcaption>
+      </figure>
+      <div>
+        <h2 id="bio-title">
+          About me<span>.</span>
+        </h2>
+        <p>
+          I'm a final-year IT student at Sanjivani College of Engineering,
+          graduating in May 2027. I'm looking for a full-stack engineering
+          internship.
+        </p>
+        <p>
+          I like turning everyday tasks into software. For The Metal Experts, I
+          built a way to request a quote in the customer's own language. For
+          Vitthaldas, I made it possible to update jewellery prices across the
+          whole catalogue by changing a single metal rate.
+        </p>
+        <Skills />
+        <button className="swap" aria-haspopup="dialog" onClick={openLab}>
+          <FiBox />
+          Play with my 3D experiments
+        </button>
       </div>
     </section>
   );

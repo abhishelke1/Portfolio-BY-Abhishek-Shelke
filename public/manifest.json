@@ -1,6 +1,6 @@
 {
   "short_name": "Abhishek",
-  "name": "Abhishek Shelke — Developer Portfolio",
+  "name": "Abhishek Shelke | Full-stack developer",
   "icons": [
     {
       "src": "favicon.svg",
@@ -11,6 +11,6 @@
   ],
   "start_url": ".",
   "display": "standalone",
-  "theme_color": "#121213",
-  "background_color": "#121213"
+  "theme_color": "#fbfaf7",
+  "background_color": "#fbfaf7"
 }
